@@ -950,6 +950,30 @@ isolated function testUnSignedInt16AsExpectedTypeForParseString() returns error?
 }
 
 @test:Config
+isolated function testSigned8RejectsOutOfRangeValues() {
+    int:Signed8|Error result = parseString("4294967297", {}, int:Signed8);
+    test:assertTrue(result is Error);
+}
+
+@test:Config
+isolated function testSigned16RejectsOutOfRangeValues() {
+    int:Signed16|Error result = parseString("4294967297", {}, int:Signed16);
+    test:assertTrue(result is Error);
+}
+
+@test:Config
+isolated function testUnsigned8RejectsOutOfRangeValues() {
+    int:Unsigned8|Error result = parseString("4294967297", {}, int:Unsigned8);
+    test:assertTrue(result is Error);
+}
+
+@test:Config
+isolated function testUnsigned16RejectsOutOfRangeValues() {
+    int:Unsigned16|Error result = parseString("4294967297", {}, int:Unsigned16);
+    test:assertTrue(result is Error);
+}
+
+@test:Config
 isolated function testUnSignedInt32AsExpectedTypeForParseString() returns error? {
     int:Unsigned32 val1 = check parseString("4294967295");
     test:assertEquals(val1, 4294967295);
