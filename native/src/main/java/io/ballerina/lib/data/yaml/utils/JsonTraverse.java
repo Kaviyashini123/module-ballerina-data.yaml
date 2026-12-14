@@ -128,6 +128,8 @@ public class JsonTraverse {
                 }
                 case TypeTags.UNION_TAG -> {
                     Object result;
+                    int hierarchyDepth = fieldHierarchy.size();
+                    int restDepth = restType.size();
                     for (Type memberType : ((UnionType) referredType).getMemberTypes()) {
                         try {
                             result = traverseJson(json, memberType);
@@ -137,8 +139,15 @@ public class JsonTraverse {
                         } catch (Exception e) {
                             // Ignore
                         }
+                        while (fieldHierarchy.size() > hierarchyDepth) {
+                            fieldHierarchy.pop();
+                        }
+                        while (restType.size() > restDepth) {
+                            restType.pop();
+                        }
                     }
-                    throw DiagnosticLog.error(DiagnosticErrorCode.INVALID_TYPE, type, PredefinedTypes.TYPE_ANYDATA);
+                    throw DiagnosticLog.error(DiagnosticErrorCode.INVALID_TYPE, type,
+                            PredefinedTypes.TYPE_ANYDATA);
                 }
                 case TypeTags.JSON_TAG, TypeTags.ANYDATA_TAG -> {
                     return json;

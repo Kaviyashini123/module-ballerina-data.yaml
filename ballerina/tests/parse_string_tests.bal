@@ -19,6 +19,21 @@ import ballerina/test;
 
 const FILE_PATH = "tests/resources/";
 
+type Signed8UnionMember record {|
+    int:Signed8 a;
+    string b;
+|};
+
+type IntUnionMember record {|
+    int a;
+    string b;
+|};
+
+type UnionFallbackOuter record {|
+    Signed8UnionMember|IntUnionMember u;
+    string s;
+|};
+
 @test:Config {
     dataProvider: basicTypeDataForParseString
 }
@@ -336,6 +351,20 @@ isolated function testUnionTypeAsExpTypeForParseString() returns error? {
     test:assertEquals(result.a.b, 1);
     test:assertEquals(result.a.d.e, false);
     test:assertEquals(result.c, 2.0);
+}
+
+@test:Config
+isolated function testUnionFallbackPreservesOuterRecordFields() returns error? {
+    string content = string `u:
+  a: 4294967297
+  b: value
+s: hi`;
+
+    UnionFallbackOuter result = check parseString(content);
+
+    test:assertEquals(result.u.a, 4294967297);
+    test:assertEquals(result.u.b, "value");
+    test:assertEquals(result.s, "hi");
 }
 
 @test:Config
